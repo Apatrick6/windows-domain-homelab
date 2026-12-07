@@ -1,19 +1,19 @@
 # Host setup (clean machine)
 
-Target: AMD Ryzen 5 4600G, 32 GB RAM, MSI B550M PRO-VDH WiFi, 500 GB SSD. Adjust for your hardware.
+Target: AMD Ryzen 5 4600G, MSI B550M PRO-VDH WiFi, 500 GB SSD. 32 GB RAM recommended; the lab runs on 16 GB with reduced VM memory. Adjust for your hardware.
 
 ## 1. BIOS
 
-1. Update the BIOS from MSI's support page (USB stick method).
-2. Enable **SVM Mode** (AMD virtualization). Usually under Overclocking, then CPU Features. Menus differ by version.
-3. Enable **fTPM** (AMD CPU fTPM). Windows 11 VMs need a virtual TPM, and the host needs TPM 2.0 for Windows 11 itself.
-4. Enable **XMP/DOCP** so the RAM runs at its rated speed.
+1. Update the BIOS from the motherboard vendor's support page.
+2. Enable SVM Mode (AMD virtualization).
+3. Enable fTPM (AMD CPU fTPM). Windows 11 VMs need a virtual TPM, and the host needs TPM 2.0 for Windows 11.
+4. Enable XMP/DOCP so the RAM runs at its rated speed. If the system crashes, test RAM sticks one at a time.
 5. Leave Secure Boot on.
 
 ## 2. Install Windows 11 Pro
 
 1. Create install media with Microsoft's Media Creation Tool.
-2. Install **Windows 11 Pro**. Home does not include Hyper-V.
+2. Install Windows 11 Pro. Home does not include Hyper-V.
 3. Run Windows Update until nothing is pending.
 4. Install the AMD chipset and graphics drivers from amd.com.
 
@@ -29,19 +29,19 @@ Restart-Computer
 ## 4. Folders and tools
 
 ```powershell
-New-Item -ItemType Directory -Path D:\Lab\ISOs, D:\Lab\VMs, D:\Lab\Backups -Force
+New-Item -ItemType Directory -Path C:\Lab\ISOs, C:\Lab\VMs, C:\Lab\Backups -Force
 ```
 
-Use `C:` instead of `D:` if you have one drive, and change `Paths` in `config\lab.psd1`.
-
-Install: PowerShell 7, Git, and VS Code with the PowerShell extension (via winget or their websites).
+Change Paths in config\lab.psd1 to match. Install PowerShell 7, Git, and VS Code with the PowerShell extension.
 
 ## 5. ISOs
 
-Download from the Microsoft Evaluation Center and save into `D:\Lab\ISOs` using the names in `config\lab.psd1`:
+Download from the Microsoft Evaluation Center and save into the ISOs folder using the names in config\lab.psd1:
 
-- Windows Server 2022 (ISO) as `WindowsServer2022.iso`
-- Windows 11 Enterprise (ISO) as `Windows11.iso`
+- Windows Server 2022 (ISO) as WindowsServer2022.iso
+- Windows 11 Enterprise (ISO) as Windows11.iso
+
+Make sure Windows shows file extensions, or the files can end up named .iso.iso.
 
 ## 6. Disk budget (500 GB)
 
@@ -52,17 +52,11 @@ Download from the Microsoft Evaluation Center and save into `D:\Lab\ISOs` using 
 | ISOs | 15 GB |
 | Free space to keep | 100 GB or more |
 
-Keep ISOs and backups on an external drive when you can. Take checkpoints before risky changes, and delete old ones, because they consume disk.
-
 ## 7. Run the readiness check
 
 ```powershell
-cd D:\Lab\Scripts\windows-domain-homelab   # or wherever you cloned the repo
+cd C:\Lab\Scripts\windows-domain-homelab
 .\scripts\00-Test-HostReadiness.ps1
 ```
 
-Fix every FAIL before continuing.
-
-## Windows 11 Home fallback
-
-If you cannot get Pro, use VirtualBox or VMware Workstation instead. The AD and guest scripts (`10` through `22`) still work inside the VMs, but `01` through `04` are Hyper-V specific and you would create the network and VMs through that product's tools.
+Fix every FAIL before continuing. The RAM check expects 24 GB or more, so it fails on a 16 GB host; that one is expected.
