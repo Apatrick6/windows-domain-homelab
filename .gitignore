@@ -1,0 +1,13 @@
+# Never commit secrets, disks, ISOs, or generated reports
+*.vhd
+*.vhdx
+*.iso
+*.avhdx
+*.pfx
+*.key
+*.cred
+*.secret
+reports/
+logs/
+*.log
+.vscode/
