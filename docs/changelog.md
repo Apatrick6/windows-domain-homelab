@@ -2,6 +2,18 @@
 
 Newest first. Each entry records what I did, what broke, and how I fixed it.
 
+## 2026-12-07: Break/fix 2, HR department denied on \\FS01\HR
+- Symptom: every HR user got "Access is denied" on \\FS01\HR. Finance, IT, Operations and Security could open their shares. Users reported that nobody had changed the share.
+- How I diagnosed it: scoped it first. All of HR failing while every other department worked pointed to something specific to HR's access path, not FS01, the network or a single account. Then I checked each layer of the AGDLP chain from ADMIN01 using RSAT and remoting:
+  - Share permission (Invoke-Command -ComputerName FS01 { Get-SmbShareAccess HR }): unchanged, Authenticated Users Full.
+  - NTFS (Get-Acl C:\Shares\HR): unchanged, LAB\DL-Share-HR-RW Modify.
+  - Groups: Get-ADGroupMember GG-HR still listed both HR users, but Get-ADGroupMember DL-Share-HR-RW returned nothing.
+- Root cause: GG-HR had been removed from DL-Share-HR-RW, which broke the link between the HR users and the NTFS permission for the whole department at once.
+- Fix: Add-ADGroupMember -Identity DL-Share-HR-RW -Members GG-HR. Confirmed with Get-ADGroupMember. Affected users must sign out and back in to get a new access token that includes the group.
+- What I considered and rejected: adding an HR user straight to DL-Share-HR-RW. It would have fixed one person, left the rest of HR denied, and broken the AGDLP design by putting a user account directly in a resource group.
+- Prevention / monitoring I would add: audit security group membership changes and alert on event 4733 (member removed from a security-enabled local group) for DL-Share-* groups; limit who can modify resource groups; review group nesting in the monthly audit report.
+- Time to resolve: about 15 minutes of hands-on troubleshooting.
+
 ## 2026-12-07: RSAT on ADMIN01 and reverse DNS
 - Goal: manage the domain from the admin workstation instead of signing in to DC01.
 - Steps taken: added a temporary Hyper-V Default Switch adapter to ADMIN01, installed the AD DS, Group Policy, DNS and DHCP RSAT tools over PowerShell Direct with Add-WindowsCapability, confirmed each tool against DC01, then removed the temporary adapter.
