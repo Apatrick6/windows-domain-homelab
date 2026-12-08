@@ -2,6 +2,8 @@
 
 For each one: take a checkpoint, cause the problem, diagnose it without looking at how you caused it, fix it, then write a post-mortem in docs/changelog.md using the template at the bottom.
 
+For drills you don't set up yourself, [tools/breakfix](../tools/breakfix) breaks one of 9 things at random, hands you a ticket, checks your fix and logs your time.
+
 | # | Scenario | How to cause it | Skills practiced |
 |---|---|---|---|
 | 1 | Accidentally deleted user | Remove-ADUser on a test user | AD Recycle Bin: Get-ADObject -IncludeDeletedObjects, Restore-ADObject |

@@ -2,6 +2,23 @@
 
 Newest first. Each entry records what I did, what broke, and how I fixed it.
 
+## 2026-12-07: RSAT on ADMIN01 and reverse DNS
+- Goal: manage the domain from the admin workstation instead of signing in to DC01.
+- Steps taken: added a temporary Hyper-V Default Switch adapter to ADMIN01, installed the AD DS, Group Policy, DNS and DHCP RSAT tools over PowerShell Direct with Add-WindowsCapability, confirmed each tool against DC01, then removed the temporary adapter.
+- Found: DNS had no reverse lookup zone for 192.168.50.0/24, so IP-to-name lookups failed.
+- Fix: Add-DnsServerPrimaryZone -NetworkId 192.168.50.0/24 -ReplicationScope Domain, then ipconfig /registerdns on ADMIN01 and on DC01 (through Invoke-Command -ComputerName).
+- Problems and fixes:
+  - Pasting into the VM console does not work in a basic Hyper-V session. Used PowerShell Direct (Enter-PSSession -VMName) from the host instead.
+  - Lesson: LabNet already has NAT through the host (config/lab.psd1), so the temporary adapter probably wasn't needed. Next time, test with Test-NetConnection first.
+  - Invoke-Command -VMName failed inside ADMIN01 ("Hyper-V module not available"): -VMName only works on the Hyper-V host. Used -ComputerName (WinRM) from ADMIN01.
+- Result: Resolve-DnsName 192.168.50.10 returns DC01.lab.local. Details in docs/verification.md.
+
+## 2026-12-06: Verified GPOs and file share permissions
+- Goal: prove scripts 14 and 16 did what they were meant to.
+- Checks: Get-GPInheritance on every OU, Get-ADComputer to confirm OU placement, gpresult /r /scope computer on FS01 and ADMIN01, Get-SmbShareAccess and Get-Acl on every share, Get-ADGroupMember on each DL-Share group.
+- Real-user test: signed in to ADMIN01 as an HR user; whoami /groups showed GG-HR and DL-Share-HR-RW; could write to \\FS01\HR and was denied on \\FS01\Finance.
+- Result: all GPOs apply where intended and the AGDLP chain works end to end. Details in docs/verification.md.
+
 ## 2026-12-06: Break/fix 1, restored a deleted AD user
 - Symptom: a user account could not be found in Active Directory after deletion.
 - How I diagnosed it: searched deleted objects with Get-ADObject -IncludeDeletedObjects; confirmed who deleted the account and when from Security event 4726 on the domain controller.
