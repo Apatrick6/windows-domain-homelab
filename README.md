@@ -31,6 +31,26 @@ Machines: DC01 (AD DS, DNS, DHCP), FS01 (department file shares), ADMIN01 (Windo
 
 Built and run on a Hyper-V host (Ryzen 5 4600G, 16 GB RAM in practice): DC01, FS01, and ADMIN01 are deployed, domain-joined, and the health check reports all checks passing. CL01 is planned for when more RAM is available. Break/fix post-mortems go in docs/changelog.md.
 
+## Verified
+
+Each layer was tested after it was built, not assumed to work. Full commands and output are in [docs/verification.md](docs/verification.md).
+
+| Check | Result |
+|---|---|
+| GPO links | Server baseline on the Servers OU, workstation baseline on the Workstations OU, all enabled, none enforced |
+| GPOs applying (`gpresult`) | LAB-Server-Baseline on FS01, LAB-Workstation-Baseline on ADMIN01 |
+| Share access model (AGDLP) | Each `DL-Share-*-RW` group holds only its `GG-*` group; NTFS grants Modify to the DL group, inheritance off |
+| Real-user test | HR user can open and write to `\\FS01\HR` and is denied on `\\FS01\Finance` |
+| Remote administration | RSAT on ADMIN01 manages AD, GPO, DNS and DHCP without signing in to DC01 |
+| Reverse DNS | `192.168.50.0/24` zone added; `192.168.50.10` resolves to DC01.lab.local |
+
+## Tools
+
+| Tool | What it does |
+|---|---|
+| [tools/breakfix](tools/breakfix) | Automated drills: breaks one of 9 things on purpose, gives a help-desk ticket, checks the fix, logs time to resolve, and can undo itself |
+| [tools/jarvis](tools/jarvis) | AI chat assistant for the lab: answers plain-English questions by running allow-listed PowerShell tools over PowerShell Direct; any change (start/stop VM, checkpoint) needs a typed `yes` |
+
 ## Next phases
 
 1. Microsoft Entra Connect or Cloud Sync to a Microsoft 365 developer tenant, with MFA and Conditional Access

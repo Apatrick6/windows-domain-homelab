@@ -11,3 +11,10 @@ reports/
 logs/
 *.log
 .vscode/
+labcred.xml
+*.clixml
+.env
+tools/breakfix/state.json
+__pycache__/
+*.pyc
+.venv/
