@@ -88,6 +88,18 @@ On ADMIN01, install the admin tools (RSAT) by exact capability name:
 
 ```powershell
 Get-WindowsCapability -Online -Name 'Rsat.*' | Select-Object Name, State
+Add-WindowsCapability -Online -Name Rsat.ActiveDirectory.DS-LDS.Tools~~~~0.0.1.0
+Add-WindowsCapability -Online -Name Rsat.GroupPolicy.Management.Tools~~~~0.0.1.0
+Add-WindowsCapability -Online -Name Rsat.Dns.Tools~~~~0.0.1.0
+Add-WindowsCapability -Online -Name Rsat.DHCP.Tools~~~~0.0.1.0
+```
+
+These download from Windows Update, so ADMIN01 needs outbound internet (LabNat provides it). Confirm with `Get-ADUser -Filter * | Measure-Object` and `Get-GPO -All`.
+
+Add a reverse lookup zone so IP addresses resolve to names:
+
+```powershell
+Add-DnsServerPrimaryZone -ComputerName DC01 -NetworkId "192.168.50.0/24" -ReplicationScope Domain
 ```
 
 Then confirm a department share opens and the GPO applied (gpresult /r).
