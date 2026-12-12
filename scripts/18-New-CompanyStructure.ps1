@@ -41,12 +41,15 @@ function New-LabOU {
 }
 
 function New-RandomPassword {
+    # Builds the SecureString one character at a time, so no plain-text string is converted.
     $chars = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#$%^&*'.ToCharArray()
     $bytes = New-Object byte[] 32
     [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
-    $pw = -join ($bytes | ForEach-Object { $chars[$_ % $chars.Length] })
-    # guarantee all four character classes
-    ConvertTo-SecureString ("Aa1!" + $pw) -AsPlainText -Force
+    $secure = New-Object System.Security.SecureString
+    foreach ($c in 'Aa1!'.ToCharArray()) { $secure.AppendChar($c) }   # all four character classes
+    foreach ($b in $bytes) { $secure.AppendChar($chars[$b % $chars.Length]) }
+    $secure.MakeReadOnly()
+    return $secure
 }
 
 # ---------------- Sites and subnets ----------------
