@@ -40,7 +40,7 @@
     )
 
     # ---- Directory design ----
-    Departments = @('IT', 'HR', 'Finance', 'Operations', 'Security')
+    Departments = @('IT', 'HR', 'Finance', 'Operations', 'Security', 'Sales', 'Legal', 'Engineering', 'Marketing', 'Support')
 
     # ---- Domain password and lockout policy (modeled on common STIG-style values) ----
     PasswordPolicy = @{
