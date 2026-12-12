@@ -2,6 +2,17 @@
 
 Newest first. Each entry records what I did, what broke, and how I fixed it.
 
+## 2026-12-12: Health check failed on FS01 (Public firewall profile)
+- Symptom: `22-Test-LabHealth.ps1` reported "FS01 reachable: FAIL" while every other check on DC01 passed. From DC01, `Test-Connection` to FS01 and to the host gateway (192.168.50.1) failed with "Error due to lack of resources".
+- How I diagnosed it: worked from the bottom up and ruled out each layer.
+  - DC01: `ipconfig /all` showed the correct address, mask, gateway and DNS, and DC01 could ping itself.
+  - Host: `Get-VMSwitch`, `Get-VMNetworkAdapter`, `Get-NetAdapter`, `Get-NetIPAddress` and `Get-NetNat` showed LabNet attached to both VMs, the host adapter up with 192.168.50.1, and LabNAT active.
+  - FS01: `ipconfig /all` showed 192.168.50.20 with DNS 192.168.50.10, and `Test-NetConnection 192.168.50.10` succeeded from FS01. `Get-NetConnectionProfile` showed `NetworkCategory: Public`.
+- Root cause: FS01 was classified as a Public network, so its firewall blocked inbound ping and the health check reported it as unreachable even though the server was up. This can happen when a member server starts before it can reach the domain controller.
+- Fix: restarted FS01's network connection so Windows re-detected the domain network, then re-ran the health check, which passed. Restarting the Network Location Awareness service failed because other services depend on it, so I did not use that route.
+- Prevention / monitoring I would add: start DC01 and let it finish booting before member servers; add a check for `NetworkCategory` to the health check; in production, monitor member servers for the wrong firewall profile.
+- Time to resolve: about 35 minutes.
+
 ## 2026-12-07: Break/fix 2, HR department denied on \\FS01\HR
 - Symptom: every HR user got "Access is denied" on \\FS01\HR. Finance, IT, Operations and Security could open their shares. Users reported that nobody had changed the share.
 - How I diagnosed it: scoped it first. All of HR failing while every other department worked pointed to something specific to HR's access path, not FS01, the network or a single account. Then I checked each layer of the AGDLP chain from ADMIN01 using RSAT and remoting:
