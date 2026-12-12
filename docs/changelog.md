@@ -2,6 +2,13 @@
 
 Newest first. Each entry records what I did, what broke, and how I fixed it.
 
+## 2026-12-12: Scaled the lab to 500 users across 10 departments
+- Goal: Make the lab look like a mid-sized company so break/fix practice is more realistic.
+- What I did: Generated a fictional 500-user roster (`data/users-500.csv`) covering IT, HR, Finance, Operations, Security, Sales, Legal, Engineering, Marketing and Support. Added the five new departments to `config/lab.psd1`. Took a checkpoint on DC01 and FS01 first. Ran `13-Initialize-ADStructure.ps1 -UserCsv ..\data\users-500.csv` with `-WhatIf` to preview, then for real. Ran `16-Configure-FileServer.ps1` on FS01 to create the new department shares.
+- Verification: 500 users in the Users OU and 90 members in GG-Sales. Ten department shares on FS01. Health check passed.
+- Notes: The dry run prints "in place" even with `-WhatIf`, so I read the planned changes before running it for real. Script 13 skips existing users, so the original 15 were unchanged. All names are fictional.
+- Next: Add more fault types to the random drill (GPO, time skew, stale DNS records, share/NTFS conflicts).
+
 ## 2026-12-12: Health check failed on FS01 (Public firewall profile)
 - Symptom: `22-Test-LabHealth.ps1` reported "FS01 reachable: FAIL" while every other check on DC01 passed. From DC01, `Test-Connection` to FS01 and to the host gateway (192.168.50.1) failed with "Error due to lack of resources".
 - How I diagnosed it: worked from the bottom up and ruled out each layer.
