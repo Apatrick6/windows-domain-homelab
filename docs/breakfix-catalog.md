@@ -1,6 +1,6 @@
 # Break/fix catalog
 
-Target: 40 to 50 scenarios. Status: **Done** means built into `23-Invoke-RandomDrill.ps1` or practiced in the lab and documented. **Planned** means not built yet.
+Target: 40 to 50 scenarios. Status: **Done** means practiced in the lab and documented. **Built** means added to `23-Invoke-RandomDrill.ps1` but not practiced yet. **Planned** means not built yet.
 
 | # | Area | Scenario | First check | Status |
 |---|---|---|---|---|
@@ -8,8 +8,8 @@ Target: 40 to 50 scenarios. Status: **Done** means built into `23-Invoke-RandomD
 | 2 | Accounts | User account disabled | `Get-ADUser -Properties Enabled` | Done |
 | 3 | Accounts | Account locked out (4740) | `Get-ADUser -Properties LockedOut` | Planned |
 | 4 | Accounts | Password expired | `PasswordExpired`, `PasswordLastSet` | Planned |
-| 5 | Accounts | User in the wrong OU | `Get-ADUser` DistinguishedName | Planned |
-| 6 | Accounts | Contractor account expired | `Get-ADUser -Properties AccountExpirationDate` | Planned |
+| 5 | Accounts | User in the wrong OU | `Get-ADUser` DistinguishedName | Built |
+| 6 | Accounts | Contractor account expired | `Get-ADUser -Properties AccountExpirationDate` | Built |
 | 7 | Accounts | Stale computer account (secure channel broken) | `Test-ComputerSecureChannel` | Planned |
 | 8 | Accounts | Deleted user restored from the Recycle Bin | `Get-ADObject -IncludeDeletedObjects` | Done |
 | 9 | Access | Share permission loss (HR denied) | Share and NTFS permissions | Done |
@@ -21,8 +21,8 @@ Target: 40 to 50 scenarios. Status: **Done** means built into `23-Invoke-RandomD
 | 15 | Network | DNS service stopped | `Get-Service DNS`, `nslookup` | Done |
 | 16 | Network | DHCP scope deactivated | `Get-DhcpServerv4Scope` | Done |
 | 17 | Network | Firewall profile set to Public (FS01) | `Get-NetConnectionProfile` | Done |
-| 18 | Network | Wrong default gateway | `ipconfig /all` | Planned |
-| 19 | Network | Stale or missing DNS record | `Resolve-DnsName`, `Get-DnsServerResourceRecord` | Planned |
+| 18 | Network | Wrong default gateway | `ipconfig /all` | Built |
+| 19 | Network | Stale or missing DNS record | `Resolve-DnsName`, `Get-DnsServerResourceRecord` | Built |
 | 20 | Network | Client uses the wrong DNS server | `ipconfig /all` | Planned |
 | 21 | Network | DHCP lease pool exhausted | `Get-DhcpServerv4ScopeStatistics` | Planned |
 | 22 | Network | Reverse lookup zone missing | `nslookup <ip>` | Done |
@@ -31,7 +31,7 @@ Target: 40 to 50 scenarios. Status: **Done** means built into `23-Invoke-RandomD
 | 25 | Replication | SYSVOL not replicating | `dcdiag /test:sysvolcheck` | Planned |
 | 26 | Replication | Site subnet missing, client in the wrong site | `nltest /dsgetsite` | Planned |
 | 27 | Replication | FSMO role holder offline | `netdom query fsmo` | Planned |
-| 28 | GPO | GPO not applying (link disabled) | `gpresult /r`, `Get-GPInheritance` | Planned |
+| 28 | GPO | GPO not applying (link disabled) | `gpresult /r`, `Get-GPInheritance` | Built |
 | 29 | GPO | GPO linked to the wrong OU | `Get-GPInheritance` | Planned |
 | 30 | GPO | Security filtering blocks the policy | `Get-GPPermission` | Planned |
 | 31 | GPO | WMI filter excludes the machine | `Get-GPO` WmiFilter | Planned |
@@ -39,7 +39,7 @@ Target: 40 to 50 scenarios. Status: **Done** means built into `23-Invoke-RandomD
 | 33 | GPO | Block inheritance on an OU | `Get-GPInheritance` | Planned |
 | 34 | GPO | Verified GPOs applying (servers, workstations) | `gpresult /r` | Done |
 | 35 | Security | Brute-force flood of 4625 events | Event Viewer, `Get-WinEvent` | Planned |
-| 36 | Security | Rogue account added to Domain Admins (4728) | `Get-ADGroupMember "Domain Admins"` | Planned |
+| 36 | Security | Rogue account added to Domain Admins (4728) | `Get-ADGroupMember "Domain Admins"` | Built |
 | 37 | Security | Audit log cleared (1102) | `Get-WinEvent -Id 1102` | Planned |
 | 38 | Security | Service account password never expires finding | `Get-ADUser -Properties PasswordNeverExpires` | Planned |
 | 39 | Security | Offboarding done wrong (account still active) | `21-Invoke-UserOffboarding.ps1` report | Done |
@@ -49,5 +49,6 @@ Target: 40 to 50 scenarios. Status: **Done** means built into `23-Invoke-RandomD
 | 43 | Linux | Disk full | `df -h` | Planned |
 | 44 | Linux | DNS settings wrong on LNX01 | `resolvectl status` | Planned |
 | 45 | Backup | Restore a deleted file from a shadow copy or backup | `vssadmin list shadows` | Planned |
+| 46 | Network | DNS forwarder wrong (internal works, internet does not) | `Get-DnsServerForwarder`, `nslookup` | Built |
 
 Each scenario gets a changelog entry with the symptom, how I diagnosed it, the root cause, the fix, and the prevention.
